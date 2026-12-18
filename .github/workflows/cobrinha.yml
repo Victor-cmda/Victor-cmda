@@ -23,4 +23,5 @@ jobs:
           cp "$RUNNER_TEMP/saida/cobrinha.svg" .
           git add cobrinha.svg
           git commit -qm "Cobrinha do dia"
-          git push -f origin output
+          for i in 1 2 3 4; do timeout 30 git push -f origin output && exit 0; sleep 5; done
+          exit 1
