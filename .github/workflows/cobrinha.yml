@@ -1,0 +1,26 @@
+# Redesenha a cobrinha todo dia e guarda a imagem no ramo "output", sem encher o histórico do main.
+name: Cobrinha
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  desenhar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p "$RUNNER_TEMP/saida" && node gerador/cobrinha.js "$GITHUB_REPOSITORY_OWNER" "$RUNNER_TEMP/saida/cobrinha.svg"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan output
+          git rm -rfq .
+          cp "$RUNNER_TEMP/saida/cobrinha.svg" .
+          git add cobrinha.svg
+          git commit -qm "Cobrinha do dia"
+          git push -f origin output
